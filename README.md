@@ -135,7 +135,7 @@ pip install -r requirements-dev.txt
 npm run dev
 ```
 
-`npm run dev` starts both servers: Next.js on http://localhost:3000 and FastAPI on http://127.0.0.1:8000, proxied under `/api/py`. Open http://localhost:3000 and click **Try with demo data**, or upload `samples/sample_statement.pdf`.
+`npm run dev` starts both servers: Next.js on http://localhost:3000 and FastAPI on http://127.0.0.1:8000, proxied under `/api/py`. Open http://localhost:3000 and click **Try with demo data**, or upload a statement file. `samples/demo_bank_statement.pdf` (with a `.csv` copy) is a 6-page demo statement for a fictional bank, covering Sep–Nov 2026 with 140 transactions. Rebuild it with `python samples/make_demo_statement.py`.
 
 Interactive API docs: http://localhost:3000/api/py/docs
 
@@ -275,7 +275,7 @@ src/
   components/             Dashboard, charts, tables, chat, upload
   lib/                    API client, types, formatting
 tests/                    pytest suite (parsers, categorizer, analytics, API, LLM mocks)
-samples/                  Sample PDF statement
+samples/                  Demo statements (PDF + CSV) and their generator
 vercel.json               Framework + Python function config
 ```
 

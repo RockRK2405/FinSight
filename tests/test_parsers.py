@@ -168,3 +168,26 @@ def test_pdf_without_transactions():
     pdf = make_pdf([[(800, "Dear customer, thank you for banking with us.", "l:40")]])
     with pytest.raises(StatementParseError):
         parse_statement("letter.pdf", pdf)
+
+
+@pytest.mark.parametrize("filename", ["demo_bank_statement.pdf", "demo_bank_statement.csv"])
+def test_demo_statement_files_parse_exactly(filename):
+    """The downloadable demo statement round-trips: every row, sign and balance."""
+    import importlib.util
+    import os
+
+    from .conftest import SAMPLES
+
+    spec = importlib.util.spec_from_file_location("make_demo_statement", os.path.join(SAMPLES, "make_demo_statement.py"))
+    generator = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(generator)
+    truth = generator.build_transactions()
+
+    with open(os.path.join(SAMPLES, filename), "rb") as fh:
+        result = parse_statement(filename, fh.read())
+    got = result.transactions
+    assert len(got) == len(truth) == 140
+    assert result.currency == "INR" and not result.warnings
+    for t, r in zip(got, truth):
+        assert (t.date, t.amount, t.balance) == (r["date"], r["amount"], r["balance"])
+        assert t.description.replace(" ", "") == r["narration"].replace(" ", "")

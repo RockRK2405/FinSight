@@ -15,7 +15,9 @@ from typing import Optional
 
 EXPENSE_RULES: list[tuple[str, list[str]]] = [
     ("Credit Card Payment", ["credit card", "cc payment", "cc bill", "card bill", "cred club", "cred",
-                             "amex", "creditcard", "credit card bill"]),
+                             "amex", "creditcard", "credit card bill",
+                             # Card autopay mandates: "CC 000…7316 AUTOPAY SI-TAD" (total / minimum amount due)
+                             "cc autopay", "autopay si tad", "autopay si mad", "si tad", "si mad"]),
     ("Entertainment", ["netflix", "spotify", "prime video", "amazon prime", "hotstar", "disney*", "youtube premium",
                        "youtube", "apple music", "apple com bill", "itunes", "zee5", "sonyliv", "jiocinema",
                        "bookmyshow", "pvr", "inox", "cinema", "cinemas", "movie", "movies", "theatre", "concert",

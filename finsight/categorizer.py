@@ -37,7 +37,8 @@ EXPENSE_RULES: list[tuple[str, list[str]]] = [
                        "haldiram*", "barista", "bistro", "bakery", "uber eats", "ubereats", "doordash",
                        "grubhub", "deliveroo", "chipotle", "taco bell", "wendy*", "costa coffee", "ccd",
                        "biryani", "dhaba", "food", "foods", "eats", "kitchen", "canteen", "juice", "tea",
-                       "chai*", "baskin", "eatsure", "faasos", "behrouz", "box8", "freshmenu", "dine*"]),
+                       "chai*", "baskin", "eatsure", "faasos", "behrouz", "box8", "freshmenu", "dine*",
+                       "sweets", "sweet shop", "sweet mart", "mithai*", "halwai", "bakers", "chitale", "bikanervala"]),
     ("Groceries", ["grocery", "groceries", "supermarket", "bigbasket", "big basket", "blinkit", "grofers",
                    "zepto", "instamart", "jiomart", "dmart", "d mart", "reliance fresh", "reliance smart",
                    "more retail", "spencer*", "nature s basket", "kroger", "whole foods", "trader joe*", "aldi",
@@ -66,7 +67,8 @@ EXPENSE_RULES: list[tuple[str, list[str]]] = [
                   "tatacliq", "ebay", "etsy", "target", "ikea", "decathlon", "lifestyle", "westside",
                   "shoppers stop", "zara", "uniqlo", "h m", "mall", "store", "stores", "shop", "shopping",
                   "online shopping", "croma", "reliance digital", "vijay sales", "apple store", "best buy",
-                  "pantaloons", "max fashion", "lenskart", "firstcry", "boat", "retail", "mart", "trends"]),
+                  "pantaloons", "max fashion", "lenskart", "firstcry", "boat", "retail", "mart", "trends",
+                  "tanishq", "malabar gold", "kalyan jewellers", "caratlane", "bluestone", "jewel*"]),
     ("Education", ["school", "college", "university", "tuition", "course", "courses", "udemy", "coursera",
                    "byju*", "unacademy", "upgrad", "simplilearn", "books", "bookstore", "education", "exam",
                    "academy", "classes", "coaching", "edx", "skillshare"]),
@@ -136,6 +138,7 @@ BRAND_DISPLAY = {
     "decathlon": "Decathlon", "ikea": "IKEA", "lenskart": "Lenskart", "firstcry": "FirstCry", "boat": "boAt",
 }
 _BRANDS = {
+    "chitale", "bikanervala", "tanishq", "malabar gold", "kalyan jewellers", "caratlane", "bluestone",
     "zomato", "swiggy", "starbucks", "mcdonald*", "kfc", "domino*", "subway", "dunkin*", "chaayos", "haldiram*",
     "chipotle", "doordash", "grubhub", "deliveroo", "uber eats", "ubereats", "ccd", "eatsure", "faasos", "behrouz",
     "box8", "freshmenu", "baskin", "bigbasket", "big basket", "blinkit", "grofers", "zepto", "instamart", "jiomart",

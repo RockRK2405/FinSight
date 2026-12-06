@@ -1,0 +1,116 @@
+@import "tailwindcss";
+
+/* Theme follows the OS by default; the header toggle stamps data-theme on <html>. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  color-scheme: light;
+  --page: #f6f7f9;
+  --surface: #ffffff;
+  --surface-2: #f1f3f6;
+  --ink: #15171a;
+  --ink-2: #5d636d;
+  --ink-3: #8a909a;
+  --line: #e6e8ec;
+  --line-strong: #c9cdd4;
+  --accent: #1f6fd6;
+  --accent-strong: #1757ac;
+  --accent-soft: #e8f1fd;
+  --btn: #1f6fd6;
+  --btn-hover: #1757ac;
+  /* Chart roles (validated categorical slots 1 & 2; see README > Design) */
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --grid: #e7e7e7;
+  --axis: #c2c2c2;
+  /* Status (always paired with an icon + label) */
+  --good: #0a8a1f;
+  --good-soft: #e7f6ea;
+  --warning: #b06d00;
+  --warning-soft: #fdf3dc;
+  --critical: #c9302f;
+  --critical-soft: #fdeaea;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0d0f12;
+  --surface: #14161a;
+  --surface-2: #1c1f24;
+  --ink: #eceef1;
+  --ink-2: #a2a8b2;
+  --ink-3: #737a85;
+  --line: #262a30;
+  --line-strong: #3a3f47;
+  --accent: #4b9bf2;
+  --accent-strong: #79b4f5;
+  --accent-soft: #15253a;
+  --btn: #2a6fcf;
+  --btn-hover: #1f5db3;
+  --series-1: #338ced;
+  --series-2: #e76624;
+  --grid: #2a2d33;
+  --axis: #474747;
+  --good: #53c556;
+  --good-soft: #13281a;
+  --warning: #f2b33d;
+  --warning-soft: #2c2310;
+  --critical: #f07070;
+  --critical-soft: #331717;
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-soft: var(--accent-soft);
+  --color-btn: var(--btn);
+  --color-btn-hover: var(--btn-hover);
+  --color-series-1: var(--series-1);
+  --color-series-2: var(--series-2);
+  --color-good: var(--good);
+  --color-good-soft: var(--good-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-critical: var(--critical);
+  --color-critical-soft: var(--critical-soft);
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+html,
+body {
+  background: var(--page);
+  color: var(--ink);
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Chat markdown */
+.prose-chat p { margin: 0.35rem 0; }
+.prose-chat ul, .prose-chat ol { margin: 0.35rem 0; padding-left: 1.2rem; }
+.prose-chat ul { list-style: disc; }
+.prose-chat ol { list-style: decimal; }
+.prose-chat li { margin: 0.15rem 0; }
+.prose-chat strong { font-weight: 600; }
+.prose-chat table { width: 100%; border-collapse: collapse; margin: 0.5rem 0; font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+.prose-chat th, .prose-chat td { border-bottom: 1px solid var(--line); padding: 0.3rem 0.4rem; text-align: left; }
+.prose-chat th { color: var(--ink-2); font-weight: 600; }
+.prose-chat code { background: var(--surface-2); padding: 0.05rem 0.3rem; border-radius: 4px; font-size: 0.85em; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

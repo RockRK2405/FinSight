@@ -16,8 +16,15 @@ from finsight.categorizer import categorize, extract_merchant
     ("Electricity Bill Payment", -120, "Bills & Utilities"),
     ("Gym Membership", -50, "Health & Fitness"),
     ("Credit Card Payment", -500, "Credit Card Payment"),
+    ("CC 000512967XXXXXX7316 AUTOPAY SI-TAD", -9870, "Credit Card Payment"),  # autopay, total amount due
+    ("CC 000416021XXXXXX4821 AUTOPAY SI-MAD", -2000, "Credit Card Payment"),  # minimum amount due
     ("ATM Withdrawal", -200, "Cash Withdrawal"),
     ("Netflix Subscription", -10.99, "Entertainment"),
+    # A shop paid over UPI is not a person-to-person transfer
+    ("UPI-TANISHQ JEWELLERS-TANISHQ@HDFCBANK-YESB0YBLUPI-626512345678-DIWALI GIFT", -18500, "Shopping"),
+    ("UPI-SHREE JEWELLERS-SHREEJ@OKAXIS-YESB0YBLUPI-626512345678-PAYMENT", -6000, "Shopping"),
+    ("UPI-CHITALE BANDHU-CHITALE@SBI-YESB0YBLUPI-626512345678-SWEETS", -1640, "Food & Dining"),
+    ("UPI-GANESH SWEETS-GANESH@OKICICI-YESB0YBLUPI-626512345678-PAYMENT", -320, "Food & Dining"),
     ("ACH D- BAJAJ FINANCE LTD-EMI", -4500, "Loans & EMI"),
     ("ACH D- GROWW MUTUAL FUND SIP", -10000, "Investments"),
     ("SMS CHARGES QTR", -17.7, "Fees & Charges"),
@@ -47,6 +54,8 @@ def test_word_boundaries_avoid_false_matches():
     ("POS 416021XXXXXX4821 MCDONALDS", -300, "McDonald's"),
     ("BBPS/BESCOM ELECTRICITY/1234567", -1800, "BESCOM"),
     ("IB BILLPAY DR-CREDIT CARD BILL-XX4821", -9000, "Credit Card Bill"),
+    ("CC 000512967XXXXXX7316 AUTOPAY SI-TAD", -9870, "Credit Card Bill"),
+    ("UPI-SWIGGY-SWIGGY8@YBL-YESB0YBLUPI-626512345678-PAYMENT FROM PHONE", -420, "Swiggy"),
     ("ATM WDL-ATM CASH 123456 MG ROAD", -2000, "ATM / Cash"),
     ("NEFT CR-ACME TECHNOLOGIES PVT LTD-SALARY", 85000, "Acme Technologies"),
 ])

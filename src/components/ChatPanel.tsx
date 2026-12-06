@@ -20,8 +20,13 @@ const SUGGESTIONS = [
 function providerLabel(provider?: string) {
   if (!provider) return null;
   if (provider === "rules") return "Built-in engine";
-  const [name, model] = provider.split(":");
-  return name === "anthropic" ? `Claude · ${model}` : model ?? name;
+  // "name:model", where the model id may itself contain ":" (e.g. "auto:fast").
+  const i = provider.indexOf(":");
+  const name = i < 0 ? provider : provider.slice(0, i);
+  const model = i < 0 ? "" : provider.slice(i + 1);
+  if (name === "anthropic") return `Claude · ${model}`;
+  if (name === "freellmapi") return model && model !== "auto" ? `FreeLLMAPI · ${model}` : "FreeLLMAPI";
+  return model || name;
 }
 
 export function ChatPanel({
@@ -151,7 +156,7 @@ export function ChatPanel({
               </p>
               {!health?.llm_enabled && health && (
                 <p className="mx-auto mt-3 max-w-[20rem] rounded-lg bg-surface-2 px-3 py-2 text-xs text-ink-2">
-                  Running the built-in engine. Add an <code>ANTHROPIC_API_KEY</code> on the server for open-ended AI answers.
+                  Running the built-in engine. Set <code>LLM_API_KEY</code> on the server to connect an AI model (FreeLLMAPI or any OpenAI-compatible API).
                 </p>
               )}
             </div>

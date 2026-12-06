@@ -22,6 +22,7 @@ export function aiLabel(health: Health | null): string {
   if (!health) return "Checking AI…";
   if (!health.llm_enabled) return "Built-in assistant";
   if (health.llm_provider === "anthropic") return "Claude AI";
+  if (health.llm_provider === "freellmapi") return "FreeLLMAPI";
   return health.llm_model ?? "AI assistant";
 }
 

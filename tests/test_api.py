@@ -107,10 +107,10 @@ def test_chat_rules_intents(question, expected):
     assert expected in body["answer"]
 
 
-def _fake_post(captured, response_json, status=200):
-    def fake(url, json=None, headers=None, timeout=None):
-        captured.update(url=url, json=json, headers=headers)
-        return httpx.Response(status, json=response_json, request=httpx.Request("POST", url))
+def _fake_post(captured, response_json, status=200, headers=None):
+    def fake(url, json=None, headers_=None, timeout=None, **kwargs):
+        captured.update(url=url, json=json, headers=kwargs.get("headers", headers_))
+        return httpx.Response(status, json=response_json, headers=headers, request=httpx.Request("POST", url))
     return fake
 
 
@@ -140,6 +140,68 @@ def test_chat_uses_openai_compatible(monkeypatch):
     assert body["provider"] == "openai:llama-3.3-70b-versatile" and body["answer"] == "Answer"
     assert captured["url"] == "https://api.groq.com/openai/v1/chat/completions"
     assert captured["json"]["messages"][0]["role"] == "system"
+
+
+FREE_KEY = "freellmapi-test-key"
+
+
+def test_health_detects_freellmapi_key(monkeypatch):
+    monkeypatch.setenv("LLM_API_KEY", FREE_KEY)
+    monkeypatch.setenv("LLM_BASE_URL", "https://llm.example.com/v1/")
+    body = client.get(f"{API}/health").json()
+    assert body["llm_enabled"] is True
+    assert body["llm_provider"] == "freellmapi" and body["llm_model"] == "auto"
+
+
+def test_chat_uses_freellmapi(monkeypatch):
+    monkeypatch.setenv("LLM_API_KEY", FREE_KEY)
+    monkeypatch.setenv("LLM_BASE_URL", "https://llm.example.com/v1")
+    captured = {}
+    reply = {"choices": [{"message": {"content": "Mostly rent."}}]}
+    monkeypatch.setattr(httpx, "post", _fake_post(captured, reply, headers={"X-Routed-Via": "groq/openai/gpt-oss-120b"}))
+    body = client.post(f"{API}/chat", json={"question": "Where does my money go?", "transactions": _txns()}).json()
+    assert body == {"answer": "Mostly rent.", "provider": "freellmapi:groq/openai/gpt-oss-120b", "note": None}
+    assert captured["url"] == "https://llm.example.com/v1/chat/completions"
+    assert captured["headers"]["authorization"] == f"Bearer {FREE_KEY}"
+    assert captured["json"]["model"] == "auto"
+    assert captured["json"]["messages"][0]["role"] == "system"
+
+
+def test_freellmapi_defaults_to_local_server_and_custom_model(monkeypatch):
+    monkeypatch.setenv("LLM_PROVIDER", "freellmapi")
+    monkeypatch.setenv("LLM_API_KEY", FREE_KEY)
+    monkeypatch.setenv("LLM_MODEL", "auto:fast")
+    captured = {}
+    monkeypatch.setattr(httpx, "post", _fake_post(captured, {"choices": [{"message": {"content": "Hi"}}]}))
+    body = client.post(f"{API}/chat", json={"question": "Hi there", "transactions": _txns()}).json()
+    assert captured["url"] == "http://localhost:3001/v1/chat/completions"
+    assert captured["json"]["model"] == "auto:fast"
+    assert body["provider"] == "freellmapi:auto:fast"
+
+
+def test_llm_api_key_wins_over_anthropic_key(monkeypatch):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-test")
+    monkeypatch.setenv("LLM_API_KEY", FREE_KEY)
+    assert client.get(f"{API}/health").json()["llm_provider"] == "freellmapi"
+
+
+def test_unknown_provider_uses_rules(monkeypatch):
+    monkeypatch.setenv("LLM_PROVIDER", "not-a-provider")
+    monkeypatch.setenv("LLM_API_KEY", "key")
+    assert client.get(f"{API}/health").json()["llm_enabled"] is False
+
+
+def test_localhost_on_vercel_explains_base_url(monkeypatch):
+    monkeypatch.setenv("VERCEL", "1")
+    monkeypatch.setenv("LLM_API_KEY", FREE_KEY)  # no LLM_BASE_URL: defaults to localhost:3001
+
+    def refuse(url, **kwargs):
+        raise httpx.ConnectError("connection refused", request=httpx.Request("POST", url))
+
+    monkeypatch.setattr(httpx, "post", refuse)
+    body = client.post(f"{API}/chat", json={"question": "How much did I spend on food?", "transactions": _txns()}).json()
+    assert body["provider"] == "rules" and "Food & Dining" in body["answer"]
+    assert "LLM_BASE_URL" in body["note"] and "public URL" in body["note"]
 
 
 def test_chat_falls_back_when_llm_fails(monkeypatch):

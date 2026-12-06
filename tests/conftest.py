@@ -12,7 +12,8 @@ SAMPLES = os.path.join(ROOT, "samples")
 @pytest.fixture(autouse=True)
 def _no_llm(monkeypatch):
     """Tests never call real LLM providers unless they opt in."""
-    for var in ("ANTHROPIC_API_KEY", "OPENAI_API_KEY", "LLM_PROVIDER", "OPENAI_BASE_URL"):
+    for var in ("LLM_PROVIDER", "LLM_API_KEY", "LLM_BASE_URL", "LLM_MODEL", "ANTHROPIC_API_KEY", "ANTHROPIC_MODEL",
+                "OPENAI_API_KEY", "OPENAI_BASE_URL", "OPENAI_MODEL", "VERCEL"):
         monkeypatch.delenv(var, raising=False)
 
 

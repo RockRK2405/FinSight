@@ -4,11 +4,11 @@
 
 ![FinSight dashboard](docs/screenshots/dashboard-light.png)
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Frockrk2405%2Ffinsight&env=ANTHROPIC_API_KEY&envDescription=Optional%3A%20enables%20Claude%20for%20the%20chat%20assistant.%20Leave%20empty%20to%20use%20the%20built-in%20engine.&project-name=finsight)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Frockrk2405%2Ffinsight&project-name=finsight)
 
 - **Next.js 16 + Tailwind** dashboard: KPI tiles, cash-flow and balance charts, category and merchant breakdowns, recurring payments, insights, and an editable transactions table.
 - **FastAPI** backend running as a Vercel Python serverless function. Stateless: statements are parsed in memory and never stored.
-- **AI assistant** grounded in your own transactions. Uses Claude (or any OpenAI-compatible API), and falls back to a built-in rule engine, so it works with **zero API keys**.
+- **AI assistant** grounded in your own transactions. Connects to [FreeLLMAPI](https://github.com/tashfeenahmed/freellmapi) or any OpenAI-compatible API (Claude also supported), and falls back to a built-in rule engine, so it works with **zero API keys**.
 
 ---
 
@@ -64,7 +64,7 @@ FinSight started as a FastAPI + Streamlit prototype ("Bank Statement Analyzer"):
 | ~150 pinned packages incl. **PyTorch, transformers, DocTR OCR, spaCy, OpenCV, FAISS, pandas** (several GB): impossible on serverless | 6 runtime packages, ~68 MB installed; the whole backend imports in ~0.3–0.7 s |
 | OCR model re-loaded on every PDF upload (tens of seconds) | pdfplumber reads the PDF text layer directly (milliseconds) |
 | A 90 MB embedding model and FAISS to search **six summary sentences** | The whole statement summary + transactions go into the prompt: more accurate, no model to load |
-| Local-only Ollama LLM | Claude via the Anthropic API, any OpenAI-compatible endpoint (OpenAI, Groq, OpenRouter, **or local Ollama**), or the built-in engine |
+| Local-only Ollama LLM | Any OpenAI-compatible endpoint (FreeLLMAPI, OpenAI, Groq, OpenRouter, **or local Ollama**), Claude via the Anthropic API, or the built-in engine |
 | In-memory sessions (lost on restart, can't scale) | Stateless API, ideal for serverless |
 | No tests, empty README, empty files (`bin.py`, `mongodb_utils.py`), debug prints of full statement text | 141 tests, CI workflow, documentation, structured logging that never logs statement contents |
 
@@ -94,7 +94,8 @@ FinSight started as a FastAPI + Streamlit prototype ("Bank Statement Analyzer"):
 
 **Assistant**
 - Answers questions about totals, categories, merchants, subscriptions, trends and saving ideas
-- Uses Claude when `ANTHROPIC_API_KEY` is set; otherwise a deterministic engine that handles the common questions
+- Uses an LLM when `LLM_API_KEY` is set (FreeLLMAPI or any OpenAI-compatible API; Claude also supported); otherwise a deterministic engine that handles the common questions
+- If the LLM is unreachable or rate-limited, the answer comes from the built-in engine with a note saying why
 
 ![Assistant](docs/screenshots/assistant.png)
 
@@ -138,18 +139,25 @@ npm run dev
 
 Interactive API docs: http://localhost:3000/api/py/docs
 
-To enable Claude locally:
+### Connect an AI model
+
+With [FreeLLMAPI](https://github.com/tashfeenahmed/freellmapi) running locally:
 
 ```bash
-export ANTHROPIC_API_KEY=sk-ant-...
+export LLM_API_KEY=freellmapi-...            # your unified key from the FreeLLMAPI dashboard
+export LLM_BASE_URL=http://localhost:3001/v1
 npm run dev
 ```
 
-To use a local Ollama model instead (like the original project):
+A `freellmapi-` key is recognised automatically and the model defaults to `auto`, so FreeLLMAPI's router picks a free upstream model and fails over when one is rate-limited. The chat shows which model answered (for example `FreeLLMAPI · groq/…`).
+
+Any other OpenAI-compatible API works the same way. Set `LLM_API_KEY`, `LLM_BASE_URL` and `LLM_MODEL`. For example, a local Ollama model needs no key, like the original project:
 
 ```bash
-LLM_PROVIDER=openai OPENAI_BASE_URL=http://localhost:11434/v1 OPENAI_MODEL=llama3 npm run dev
+LLM_BASE_URL=http://localhost:11434/v1 LLM_MODEL=llama3 npm run dev
 ```
+
+To use Claude instead, set `ANTHROPIC_API_KEY`.
 
 ---
 
@@ -161,10 +169,21 @@ The repo is a single Vercel project: Next.js at the root, plus a Python serverle
 
 1. Push this repository to GitHub.
 2. Go to **vercel.com/new**, import the repository, and keep the detected **Next.js** preset. No build settings need changing.
-3. *(Optional)* Under **Environment Variables**, add `ANTHROPIC_API_KEY` to enable Claude. Without it the built-in assistant is used.
-4. Click **Deploy**. Every push to the production branch redeploys automatically; other branches get preview URLs.
+3. *(Optional)* Under **Environment Variables**, connect an AI model. For FreeLLMAPI, set `LLM_API_KEY` to your `freellmapi-…` key and `LLM_BASE_URL` to your server's **public** URL ending in `/v1` (see below). Without these, the built-in assistant is used.
+4. Click **Deploy**. Every push to the production branch redeploys automatically; other branches get preview URLs. If you change environment variables later, redeploy so they take effect.
 
 Or use the **Deploy with Vercel** button at the top of this README.
+
+### Using FreeLLMAPI with a Vercel deployment
+
+FreeLLMAPI is self-hosted and listens on `localhost:3001` by default. FinSight's backend runs in Vercel's cloud, so it **cannot reach `localhost` on your computer**. Make FreeLLMAPI reachable over HTTPS first, using either:
+
+- an always-on machine or VPS running FreeLLMAPI (for example its Docker image) behind a reverse proxy with HTTPS, or
+- a tunnel such as Cloudflare Tunnel from the machine running it. A named tunnel keeps a stable URL; quick tunnels change URL on every restart.
+
+Then set `LLM_BASE_URL=https://your-freellmapi-host/v1` in Vercel. FreeLLMAPI is protected only by its key, so keep the key in Vercel's environment variables. FinSight reads it on the server and never sends it to the browser.
+
+If FreeLLMAPI is offline or the URL is wrong, the dashboard keeps working: the chat answers with the built-in engine and shows why. For example, it warns when `LLM_BASE_URL` still points to localhost.
 
 ### Option B: Vercel CLI
 
@@ -172,13 +191,14 @@ Or use the **Deploy with Vercel** button at the top of this README.
 npm i -g vercel
 vercel login
 vercel link
-vercel env add ANTHROPIC_API_KEY production
+vercel env add LLM_API_KEY production
+vercel env add LLM_BASE_URL production
 vercel deploy --prod
 ```
 
 ### Verify the deployment
 
-- `https://<your-app>.vercel.app/api/py/health` should return `{"status":"ok", ...}`, and `llm_enabled: true` if a key is set
+- `https://<your-app>.vercel.app/api/py/health` should return `{"status":"ok", ...}`, with `"llm_enabled": true` and `"llm_provider": "freellmapi"` once a FreeLLMAPI key is set
 - `https://<your-app>.vercel.app/api/py/docs` shows the Swagger UI
 
 ---
@@ -189,17 +209,19 @@ All settings are environment variables and all are optional. See [`.env.example`
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `ANTHROPIC_API_KEY` | – | Enables Claude for the assistant |
+| `LLM_API_KEY` | – | Key for the AI assistant. A `freellmapi-…` key selects FreeLLMAPI automatically |
+| `LLM_BASE_URL` | provider default | OpenAI-compatible base URL ending in `/v1`: your FreeLLMAPI server (default `http://localhost:3001/v1`), Groq, OpenRouter, Ollama… |
+| `LLM_MODEL` | `auto` for FreeLLMAPI, `gpt-4o-mini` otherwise | Model name. FreeLLMAPI also accepts router modes such as `auto:fast` or `auto:smart`, or a specific model id |
+| `LLM_PROVIDER` | `auto` | `auto`, `freellmapi`, `openai` (any OpenAI-compatible API), `anthropic` or `none` |
+| `ANTHROPIC_API_KEY` | – | Optional: use Claude instead |
 | `ANTHROPIC_MODEL` | `claude-sonnet-5-5` | Claude model ID |
-| `LLM_PROVIDER` | `auto` | `auto`, `anthropic`, `openai` (any OpenAI-compatible API) or `none` |
-| `OPENAI_API_KEY` | – | Key for an OpenAI-compatible provider |
-| `OPENAI_BASE_URL` | `https://api.openai.com/v1` | e.g. Groq, OpenRouter, or `http://localhost:11434/v1` for Ollama |
-| `OPENAI_MODEL` | `gpt-4o-mini` | Model name for the OpenAI-compatible provider |
 | `LLM_TIMEOUT_SECONDS` | `45` | Request timeout before falling back to the rule engine |
 | `LLM_MAX_TOKENS` | `1024` | Max answer length |
 | `DEFAULT_CURRENCY` | `INR` | Used when the file shows no currency |
 | `MAX_UPLOAD_MB` | `4` | Upload limit (Vercel caps bodies at 4.5 MB) |
 | `ALLOWED_ORIGINS` | – | Comma-separated origins, only if calling the API cross-origin |
+
+`OPENAI_API_KEY`, `OPENAI_BASE_URL` and `OPENAI_MODEL` are still read as aliases of the `LLM_*` names.
 
 ---
 
